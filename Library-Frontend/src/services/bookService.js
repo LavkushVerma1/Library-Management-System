@@ -1,5 +1,11 @@
-export const getAllBooks=async()=>{
-    const response=await fetch("http://localhost:8080/books");
-    const data=await response.json();
-    return data;
-}
+import api from "../utils/api";
+
+export const getAllBooks = async () => {
+    const response = await api.get("/books");
+    return response.data;
+};
+
+export const deleteBook = async (id) => {
+    const response = await api.delete(`/books/${id}`);
+    return response.data;
+};

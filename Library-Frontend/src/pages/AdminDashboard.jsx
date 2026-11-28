@@ -7,6 +7,7 @@ import api from "../utils/api";
 import Navbar from "../components/Navbar";
 import BookForm from "../components/BookForm";
 import BookList from "../components/BookList";
+import MemberRegistrationForm from "../components/MemberRegistrationForm";
 import MemberForm from "../components/MemberForm";
 import MemberList from "../components/MemberList";
 import BorrowForm from "../components/BorrowForm";
@@ -235,7 +236,7 @@ function LibraryDashboard() {
         try {
 
             const response = await api.get(
-                `/books/search/${searchType}/${encodeURIComponent(searchText)}`
+                `/books/search?type=${searchType}&query=${encodeURIComponent(searchText)}`
             );
 
             setBooks(response.data);
@@ -278,13 +279,13 @@ function LibraryDashboard() {
     // ADD MEMBER
     // ==============================
 
-    const addMember = async (member) => {
+    const addMember = async (registration) => {
 
         try {
 
-            await api.post("/members", member);
+            await api.post("/members", registration);
 
-            alert("Member added successfully");
+            alert("Member account created successfully");
 
             await fetchMembers();
 
@@ -294,10 +295,7 @@ function LibraryDashboard() {
 
             console.error("Add member error:", error);
 
-            alert(
-                error.response?.data?.message ||
-                "Failed to add member"
-            );
+            throw error;
         }
     };
 
@@ -491,6 +489,7 @@ function LibraryDashboard() {
             await fetchMembers();
             await fetchBookCount();
             await fetchBooks();
+            return true;
 
         } catch (error) {
 
@@ -500,6 +499,7 @@ function LibraryDashboard() {
                 error.response?.data?.message ||
                 "Failed to Borrow book"
             );
+            return false;
         }
     };
 
@@ -719,14 +719,29 @@ const payFine = async (id) => {
 
             {/* MEMBER FORM */}
 
-            {(showAddMember || showUpdateMember) && (
+            {showAddMember && (
+                <div className="flex justify-center px-4 py-8">
+                    <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+                        <div className="text-center mb-8">
+                            <h2 className="text-2xl font-bold text-gray-800">
+                                Create Member Account
+                            </h2>
+                            <p className="text-gray-500 mt-2">
+                                Register a member with the public registration form
+                            </p>
+                        </div>
+                        <MemberRegistrationForm
+                            onRegister={addMember}
+                            submitLabel="Create Account"
+                        />
+                    </div>
+                </div>
+            )}
 
+            {showUpdateMember && (
                 <MemberForm
 
-                    addMember={addMember}
                     updateMember={updateMember}
-
-                    isUpdate={showUpdateMember}
 
                     updateStudentName={updateStudentName}
                     setUpdateStudentName={setUpdateStudentName}

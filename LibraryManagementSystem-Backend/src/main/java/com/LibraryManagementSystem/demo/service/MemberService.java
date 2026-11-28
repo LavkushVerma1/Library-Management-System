@@ -1,20 +1,29 @@
 package com.LibraryManagementSystem.demo.service;
 
-
+import com.LibraryManagementSystem.demo.exception.BadRequestException;
+import com.LibraryManagementSystem.demo.exception.DuplicateResourceException;
+import com.LibraryManagementSystem.demo.exception.ResourceNotFoundException;
 import com.LibraryManagementSystem.demo.model.Member;
+import com.LibraryManagementSystem.demo.repository.BorrowRecordRepository;
 import com.LibraryManagementSystem.demo.repository.MemberRepository;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 public class MemberService {
+
     private final MemberRepository memberRepository;
-    private MemberService(MemberRepository memberRepository){
-        this.memberRepository=memberRepository;
-    }
-    public Member addMember(Member member) {
-        return memberRepository.save(member);
+    private final BorrowRecordRepository borrowRecordRepository;
+
+    public MemberService(
+            MemberRepository memberRepository,
+            BorrowRecordRepository borrowRecordRepository) {
+
+        this.memberRepository = memberRepository;
+        this.borrowRecordRepository = borrowRecordRepository;
     }
 
     public List<Member> getAllMember() {
@@ -22,23 +31,66 @@ public class MemberService {
     }
 
     public Member getMemberById(Long id) {
-        return memberRepository.findById(id).orElse(null);
+        return findMember(id);
     }
 
+    @Transactional
     public void deleteMember(Long id) {
-        memberRepository.deleteById(id);
+
+        Member member = findMember(id);
+
+        if (borrowRecordRepository.existsByMember_Id(id)) {
+            throw new BadRequestException(
+                    "This member has borrow records and cannot be deleted");
+        }
+
+        memberRepository.delete(member);
     }
 
+    @Transactional
     public Member updateMember(Long id, Member member) {
-        Member exitingMember=memberRepository.findById(id).orElse(null);
-        if(exitingMember!=null){
-            exitingMember.setStudentName(member.getStudentName());
-            exitingMember.setRollNo(member.getRollNo());
-            exitingMember.setBranch(member.getBranch());
-            exitingMember.setPhone(member.getPhone());
-            exitingMember.setEmail(member.getEmail());
-            return memberRepository.save(exitingMember);
+
+        Member existingMember = findMember(id);
+
+        normalize(member);
+
+        if (memberRepository.existsByEmailIgnoreCaseAndIdNot(member.getEmail(), id)) {
+            throw new DuplicateResourceException("Another member already uses this email");
         }
-        return null;
+
+        if (memberRepository.existsByRollNoIgnoreCaseAndIdNot(member.getRollNo(), id)) {
+            throw new DuplicateResourceException("Another member already uses this roll number");
+        }
+
+        // If this member has a login account (password set), email cannot be changed
+        boolean emailChanged =
+                !existingMember.getEmail().equalsIgnoreCase(member.getEmail());
+
+        if (emailChanged && existingMember.getPassword() != null) {
+            throw new BadRequestException(
+                    "This member has a login account, so the email cannot be changed");
+        }
+
+        existingMember.setStudentName(member.getStudentName());
+        existingMember.setRollNo(member.getRollNo());
+        existingMember.setBranch(member.getBranch());
+        existingMember.setPhone(member.getPhone());
+        existingMember.setEmail(member.getEmail());
+
+        return memberRepository.save(existingMember);
+    }
+
+    private Member findMember(Long id) {
+        return memberRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Member not found with id " + id));
+    }
+
+    private void normalize(Member member) {
+        member.setStudentName(member.getStudentName().trim());
+        member.setRollNo(member.getRollNo().trim());
+        member.setBranch(member.getBranch().trim());
+        member.setPhone(member.getPhone().trim());
+        member.setEmail(member.getEmail().trim().toLowerCase());
     }
 }

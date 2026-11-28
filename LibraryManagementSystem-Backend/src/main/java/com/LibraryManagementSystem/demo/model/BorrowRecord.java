@@ -5,13 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="borrow_records")
+@Table(name = "borrow_records")
 public class BorrowRecord {
 
     @Id
@@ -32,7 +33,13 @@ public class BorrowRecord {
 
     private LocalDate returnDate;
 
+    // "Borrowed" or "Returned"
     private String status;
 
-}
+    // Late fee, calculated when the book is returned
+    @Column(precision = 10, scale = 2)
+    private BigDecimal fineAmount = BigDecimal.ZERO;
 
+    // null = no fine, "PENDING" = fine not paid yet, "PAID" = fine paid
+    private String finePaymentStatus;
+}

@@ -235,7 +235,7 @@ function LibraryDashboard() {
         try {
 
             const response = await api.get(
-                `/books/search/${searchType}/${encodeURIComponent(searchText)}`
+                `/books/search?type=${searchType}&query=${encodeURIComponent(searchText)}`
             );
 
             setBooks(response.data);
@@ -811,3 +811,4 @@ const payFine = async (id) => {
 }
 
 export default LibraryDashboard;
+

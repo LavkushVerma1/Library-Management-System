@@ -10,7 +10,9 @@ const ProtectedRoute = ({ allowedRole, children }) => {
     }
 
     if (role !== allowedRole) {
-        return <Navigate to="/unauthorized" replace />;
+        const fallbackPath =
+            role === "ADMIN" ? "/admin" : role === "MEMBER" ? "/member" : "/login";
+        return <Navigate to={fallbackPath} replace />;
     }
 
     return children;

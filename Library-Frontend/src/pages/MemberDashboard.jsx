@@ -24,7 +24,9 @@ export default function MemberDashboard() {
     const [loading, setLoading] = useState(false);
 
     // Today's date for minimum due date
-    const today = new Date().toISOString().split("T")[0];
+    const localToday = new Date();
+    localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+    const today = localToday.toISOString().slice(0, 10);
 
     // ==============================
     // FETCH BOOKS
@@ -63,7 +65,7 @@ export default function MemberDashboard() {
         try {
 
             const response = await api.get(
-                `/books/search/${searchType}/${encodeURIComponent(searchText)}`
+                `/books/search?type=${searchType}&query=${encodeURIComponent(searchText)}`
             );
 
             setBooks(response.data);

@@ -6,23 +6,32 @@ function BorrowForm({ books, members, borrowBook, selectedBook
     const [bookId, setBookId] = useState(selectedBook ? selectedBook.id.toString() : "");
     const [memberId, setMemberId] = useState("")
     const [dueDate, setDueDate] = useState("")
+    const [submitting, setSubmitting] = useState(false);
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    const minDueDate = today.toISOString().slice(0, 10);
 
-    const handleBorrow = () => {
+    const handleBorrow = async () => {
         if (bookId === "" || memberId === "" || dueDate === "") {
             alert("Please fill all fields");
             return;
         }
-        const today = new Date().toISOString().split("T")[0];
-        if (dueDate < today) {
+        if (dueDate < minDueDate) {
             alert("Due date cannot be in the past");
             return;
         }
 
-        borrowBook(bookId, memberId, dueDate);
-
-        setBookId("")
-        setMemberId("")
-        setDueDate("")
+        setSubmitting(true);
+        try {
+            const borrowed = await borrowBook(bookId, memberId, dueDate);
+            if (borrowed) {
+                setBookId("");
+                setMemberId("");
+                setDueDate("");
+            }
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -84,6 +93,7 @@ function BorrowForm({ books, members, borrowBook, selectedBook
 
             <input
                 type="date"
+                min={minDueDate}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
                 className="border border-black p-2 rounded-lg bg-blue-500 hover:bg-blue-600"
@@ -91,9 +101,10 @@ function BorrowForm({ books, members, borrowBook, selectedBook
 
             <button
                 onClick={handleBorrow}
+                disabled={submitting}
                 className="border border-black px-5 py-2 rounded-lg bg-blue-500 hover:bg-blue-600"
             >
-                Borrow Book
+                {submitting ? "Borrowing..." : "Borrow Book"}
             </button>
 
         </div>

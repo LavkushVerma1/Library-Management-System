@@ -39,4 +39,8 @@ public class Book {
 
     private Integer available;
 
+    public Integer getAvailable() {
+        return available == null ? quantity : available;
+    }
+
 }

@@ -20,23 +20,29 @@ export const loginUser = async (credentials) => {
     const data = response.data;
 
     // Save authentication details
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("tokenType", data.tokenType);
-    localStorage.setItem("email", data.email);
-    localStorage.setItem("role", data.role);
+    sessionStorage.setItem("token", data.token);
+    sessionStorage.setItem("tokenType", data.tokenType || "Bearer");
+    sessionStorage.setItem("email", data.email);
+    sessionStorage.setItem("role", data.role);
+    if (data.name) {
+        sessionStorage.setItem("name", data.name);
+    } else {
+        sessionStorage.removeItem("name");
+    }
 
     return data;
 };
 
 // Logout
 export const logoutUser = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("tokenType");
-    localStorage.removeItem("email");
-    localStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("tokenType");
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("role");
+    sessionStorage.removeItem("name");
 };
 
 // Check authentication
 export const isAuthenticated = () => {
-    return !!localStorage.getItem("token");
+    return !!sessionStorage.getItem("token");
 };

@@ -5,14 +5,26 @@ function Books() {
 
     const [books, setBooks] = useState([]);
 
-    useEffect(() => {
-        loadBooks();
-    }, []);
-
     const loadBooks = async () => {
         const data = await getAllBooks();
         setBooks(data);
     };
+
+    useEffect(() => {
+        let cancelled = false;
+        getAllBooks()
+            .then((data) => {
+                if (!cancelled) {
+                    setBooks(data);
+                }
+            })
+            .catch((err) => {
+                console.error("Failed to load books:", err);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const handleDelete = async (id) => {
         await deleteBook(id);

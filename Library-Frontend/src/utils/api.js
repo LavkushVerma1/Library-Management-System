@@ -21,4 +21,20 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const url = error.config?.url || "";
+        if (error.response?.status === 401 && !url.includes("/api/auth/")) {
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("tokenType");
+            sessionStorage.removeItem("email");
+            sessionStorage.removeItem("role");
+            sessionStorage.removeItem("name");
+            window.dispatchEvent(new Event("auth:unauthorized"));
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default api;

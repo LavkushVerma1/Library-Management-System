@@ -1,86 +1,105 @@
 package com.LibraryManagementSystem.demo.service;
 
-import com.LibraryManagementSystem.demo.dto.*;
-import com.LibraryManagementSystem.demo.model.*;
-import com.LibraryManagementSystem.demo.repository.AppUserRepository;
+import com.LibraryManagementSystem.demo.dto.AuthResponse;
+import com.LibraryManagementSystem.demo.dto.LoginRequest;
+import com.LibraryManagementSystem.demo.dto.RegisterRequest;
+import com.LibraryManagementSystem.demo.exception.DuplicateResourceException;
+import com.LibraryManagementSystem.demo.exception.ResourceNotFoundException;
+import com.LibraryManagementSystem.demo.model.Member;
+import com.LibraryManagementSystem.demo.model.Role;
+import com.LibraryManagementSystem.demo.repository.MemberRepository;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
 
-    private final AppUserRepository userRepository;
+    private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
     public AuthService(
-            AppUserRepository userRepository,
+            MemberRepository memberRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtService jwtService) {
 
-        this.userRepository = userRepository;
+        this.memberRepository = memberRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
     }
 
-    // REGISTER
+    // REGISTER: creates a Member with password and MEMBER role
+    @Transactional
     public AuthResponse register(RegisterRequest request) {
-
-        if (userRepository.existsByEmail(request.email())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email already registered"
-            );
-        }
-
-        AppUser user = new AppUser(
-                request.name(),
-                request.email(),
-                passwordEncoder.encode(request.password()),
-                Role.MEMBER
-        );
-
-        AppUser savedUser = userRepository.save(user);
-
-        String token = jwtService.generateToken(savedUser);
-
-        return new AuthResponse(
-                token,
-                "Bearer",
-                savedUser.getEmail(),
-                savedUser.getRole().name()
-        );
+        return toResponse(createMember(request));
     }
 
-    // LOGIN
+    @Transactional
+    public Member createMember(RegisterRequest request) {
+
+        String email = normalizeEmail(request.email());
+        String name = request.name().trim();
+
+        if (memberRepository.existsByEmailIgnoreCase(email)) {
+            throw new DuplicateResourceException("Email already registered");
+        }
+
+        String rollNo = request.rollNo().trim();
+        if (memberRepository.existsByRollNoIgnoreCase(rollNo)) {
+            throw new DuplicateResourceException("Roll number already registered");
+        }
+
+        Member member = new Member();
+        member.setStudentName(name);
+        member.setRollNo(rollNo);
+        member.setBranch(request.branch().trim());
+        member.setPhone(request.phone().trim());
+        member.setEmail(email);
+        member.setPassword(passwordEncoder.encode(request.password()));
+        member.setRole(Role.MEMBER);
+
+        return memberRepository.save(member);
+    }
+
+    // LOGIN: wrong email/password throws BadCredentialsException (handled -> 401)
     public AuthResponse login(LoginRequest request) {
+
+        String email = normalizeEmail(request.email());
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.email(),
+                        email,
                         request.password()
                 )
         );
 
-        AppUser user = userRepository
-                .findByEmail(request.email())
-                .orElseThrow();
+        Member member = memberRepository
+                .findByEmailIgnoreCase(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found")
+                );
 
-        String token = jwtService.generateToken(user);
+        return toResponse(member);
+    }
 
+    private AuthResponse toResponse(Member member) {
         return new AuthResponse(
-                token,
+                jwtService.generateToken(member),
                 "Bearer",
-                user.getEmail(),
-                user.getRole().name()
+                member.getEmail(),
+                member.getRole().name(),
+                member.getStudentName()
         );
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase();
     }
 }

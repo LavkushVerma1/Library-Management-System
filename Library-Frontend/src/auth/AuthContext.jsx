@@ -1,23 +1,56 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
 
 const AuthContext = createContext(null);
 
+const isTokenExpired = (jwt) => {
+    if (!jwt) return true;
+    try {
+        const parts = jwt.split(".");
+        if (parts.length !== 3) return true;
+        const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(base64));
+        if (!payload.exp) return false;
+        return payload.exp * 1000 <= Date.now();
+    } catch {
+        return true;
+    }
+};
+
+const clearStoredAuth = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("tokenType");
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("role");
+    sessionStorage.removeItem("name");
+};
+
 export const AuthProvider = ({ children }) => {
 
-    const [token, setToken] = useState(
-        sessionStorage.getItem("token")
-    );
-
-    const [user, setUser] = useState(() => {
+    const [token, setToken] = useState(() => {
+        const storedToken = sessionStorage.getItem("token");
         const email = sessionStorage.getItem("email");
         const role = sessionStorage.getItem("role");
 
-        if (!email || !role) {
+        if (!storedToken || !email || !role || isTokenExpired(storedToken)) {
+            clearStoredAuth();
             return null;
         }
 
-        return { email, role };
+        return storedToken;
+    });
+
+    const [user, setUser] = useState(() => {
+        const storedToken = sessionStorage.getItem("token");
+        const email = sessionStorage.getItem("email");
+        const role = sessionStorage.getItem("role");
+        const name = sessionStorage.getItem("name");
+
+        if (!storedToken || !email || !role || isTokenExpired(storedToken)) {
+            return null;
+        }
+
+        return { email, role, name: name || "" };
     });
 
     // LOGIN
@@ -40,16 +73,22 @@ export const AuthProvider = ({ children }) => {
 
         // Save authentication details
         sessionStorage.setItem("token", data.token);
-        sessionStorage.setItem("tokenType", data.tokenType);
+        sessionStorage.setItem("tokenType", data.tokenType || "Bearer");
         sessionStorage.setItem("email", data.email);
         sessionStorage.setItem("role", data.role);
+        if (data.name) {
+            sessionStorage.setItem("name", data.name);
+        } else {
+            sessionStorage.removeItem("name");
+        }
 
         setToken(data.token);
 
         setUser({
-        email: response.data.email,
-        role: response.data.role
-    });
+            email: data.email,
+            role: data.role,
+            name: data.name || ""
+        });
 
         return data;
     };
@@ -66,16 +105,19 @@ export const AuthProvider = ({ children }) => {
     };
 
     // LOGOUT
-    const logout = () => {
-
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("tokenType");
-        sessionStorage.removeItem("email");
-        sessionStorage.removeItem("role");
-
+    const logout = useCallback(() => {
+        clearStoredAuth();
         setToken(null);
         setUser(null);
-    };
+    }, []);
+
+    useEffect(() => {
+        const handleUnauthorized = () => {
+            logout();
+        };
+        window.addEventListener("auth:unauthorized", handleUnauthorized);
+        return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    }, [logout]);
 
     const value = {
         token,
@@ -85,7 +127,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
-        isAuthenticated: !!token
+        isAuthenticated: Boolean(token && user)
     };
 
     return (

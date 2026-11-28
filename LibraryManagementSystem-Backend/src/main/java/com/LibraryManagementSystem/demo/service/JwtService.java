@@ -1,6 +1,6 @@
-
 package com.LibraryManagementSystem.demo.service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -18,15 +18,20 @@ public class JwtService {
     private final SecretKey signingKey;
     private final long expiration;
 
-
-
     public JwtService(
             @Value("${app.jwt.secret}") String secret,
             @Value("${app.jwt.expiration-ms}") long expiration
     ) {
-        this.signingKey = Keys.hmacShaKeyFor(
-                Decoders.BASE64.decode(secret)
-        );
+        try {
+            this.signingKey = Keys.hmacShaKeyFor(
+                    Decoders.BASE64.decode(secret)
+            );
+        } catch (RuntimeException ex) {
+            throw new IllegalStateException(
+                    "JWT_SECRET must be a Base64 string that decodes to at least 32 bytes",
+                    ex
+            );
+        }
 
         this.expiration = expiration;
     }
@@ -46,37 +51,25 @@ public class JwtService {
 
     // Extract email from token
     public String extractUsername(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    // Validate token (signature, owner and expiry)
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+
+        Claims claims = extractAllClaims(token);
+
+        return userDetails.getUsername().equals(claims.getSubject())
+                && claims.getExpiration().after(new Date());
+    }
+
+    // Throws JwtException if the token is tampered, malformed or expired
+    private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
                 .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
-    }
-
-    // Validate token
-    public boolean isTokenValid(
-            String token,
-            UserDetails userDetails
-    ) {
-
-        String username = extractUsername(token);
-
-        return username.equals(userDetails.getUsername())
-                && !isTokenExpired(token);
-    }
-
-    // Check expiration
-    private boolean isTokenExpired(String token) {
-
-        Date expirationDate = Jwts.parser()
-                .verifyWith(signingKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getExpiration();
-
-        return expirationDate.before(new Date());
+                .getPayload();
     }
 }
