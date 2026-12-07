@@ -1,3 +1,6 @@
+import { useState } from "react";
+
+
 function Navbar({ 
   setShowBooks, 
   setShowAddBook, 
@@ -8,7 +11,9 @@ function Navbar({
   setShowBorrowRecords
 }) {
 
-  const closeAll=()=>{
+  const [activeTab, setActiveTab] = useState("viewBooks");
+
+  const closeAll = () => {
     setShowBooks(false);
     setShowAddBook(false);
     setShowUpdate(false);
@@ -16,80 +21,56 @@ function Navbar({
     setShowMembers(false);
     setShowBorrowForm(false);
     setShowBorrowRecords(false);
+  };
 
-  }
+  const handleClick = (tab, setShow) => {
+    closeAll();
+    setShow(true);
+    setActiveTab(tab);
+  };
+
+  const buttonClass = (tab) =>
+    `min-h-11 px-4 py-2 border rounded-lg font-semibold text-sm transition-all duration-200 ${
+      activeTab === tab
+        ? "border-[#173526] bg-[#234B3A] text-white shadow-md"
+        : "border-[#78A8BF] bg-[#DCEBF5] text-[#18394D] hover:bg-[#C4DFEC]"
+    }`;
 
   return (
-    <div className="flex justify-center gap-5 mt-8">
+    <div className="mx-auto mt-6 mb-8 flex max-w-7xl flex-wrap justify-center gap-2.5 rounded-2xl border border-[#9DAFA2] bg-[#D5E2D8] p-3 shadow-[0_8px_22px_rgba(24,56,43,0.09)]">
 
-      <button
-        onClick={() => {
-          closeAll();
-          setShowAddBook(true)
-        }}
-        className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
+      <button onClick={() => handleClick("addBook", setShowAddBook)}
+        className={buttonClass("addBook")}>
         Add Book
       </button>
 
-      <button
-        onClick={() => {
-          closeAll();
-          setShowBooks(true)
-        }}
-        className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
+      <button onClick={() => handleClick("viewBooks", setShowBooks)}
+        className={buttonClass("viewBooks")}>
         View All Books
       </button>
 
-      <button
-      onClick={()=>{
-          closeAll();
-          setShowAddMember(true)
-
-      }}
-      className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
+      <button onClick={() => handleClick("addMember", setShowAddMember)}
+        className={buttonClass("addMember")}>
         Add Member
-
       </button>
 
-      <button
-      onClick={()=>{
-        closeAll();
-        setShowMembers(true)
-      }}
-      className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
+      <button onClick={() => handleClick("viewMembers", setShowMembers)}
+        className={buttonClass("viewMembers")}>
         View All Members
-
       </button>
 
-      {/* Borrow button */}
-
-      <button
-      onClick={()=>{
-        closeAll();
-        setShowBorrowForm(true)
-      }}
-      className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
+      <button onClick={() => handleClick("borrowBook", setShowBorrowForm)}
+        className={buttonClass("borrowBook")}>
         Borrow Book
-
       </button>
-      <button
-      onClick={()=>{
-        closeAll();
-        setShowBorrowRecords(true)
-      }}
-      className="border border-black px-4 py-2 rounded-lg bg-white font-bold"
-      >
-        Borrow Records
 
+      <button onClick={() => handleClick("borrowRecords", setShowBorrowRecords)}
+        className={buttonClass("borrowRecords")}>
+        Borrow Records
       </button>
 
     </div>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

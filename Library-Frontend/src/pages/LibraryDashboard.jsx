@@ -643,11 +643,18 @@ const payFine = async (id) => {
 
     return (
 
-        <div className="min-h-screen bg-blue-300">
+        <div className="min-h-screen bg-[#E5ECE6] px-4 sm:px-8 lg:px-14 py-8 pb-14 text-[#293C32]">
 
-            <h1 className="flex flex-wrap text-center justify-center font-bold text-shadow-2xs">
-                Library Management System
-            </h1>
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4">
+                <img
+                    src="https://assets.findmycollege.com/FMC_IMAGES/34133/logo.png"
+                    alt="College logo"
+                    className="h-14 w-14 rounded-xl border border-[#9DAFA2] bg-[#F8FAF7] p-1.5 object-contain shadow-sm"
+                />
+                <h1 className="text-[#18382B] text-2xl font-bold tracking-tight sm:text-4xl">
+                    Library Management System
+                </h1>
+            </div>
 
 
             {/* NAVBAR */}
@@ -811,4 +818,3 @@ const payFine = async (id) => {
 }
 
 export default LibraryDashboard;
-

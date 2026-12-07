@@ -17,15 +17,15 @@ const BorrowList = ({
     );
 
     return (
-        <div className="bg-white rounded-2xl shadow-lg p-6 mt-8">
+        <div className="max-w-7xl mx-auto bg-[#F1F4F0] border border-[#9DAFA2] rounded-2xl shadow-[0_16px_38px_rgba(24,56,43,0.14)] p-6 mt-8 text-[#293C32]">
 
             <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
 
-                <h2 className="text-2xl font-bold text-gray-800">
+                <h2 className="text-2xl font-bold text-[#18382B]">
                     Borrow Records
                 </h2>
 
-                <div className="bg-red-100 text-red-700 px-5 py-3 rounded-xl">
+                <div className="border border-[#D5904F] bg-[#FBE7D3] text-[#71380E] px-5 py-3 rounded-xl shadow-sm">
                     <p className="text-sm font-medium">
                         Total Pending Fine
                     </p>
@@ -39,20 +39,20 @@ const BorrowList = ({
 
             <div className="overflow-x-auto">
 
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-880px text-left border-collapse">
 
                     <thead>
-                        <tr className="bg-gray-100 text-gray-700">
+                        <tr className="bg-[#D4E1D8] text-[#263B30]">
 
-                            <th className="p-3">Book</th>
-                            <th className="p-3">Member</th>
-                            <th className="p-3">Borrow Date</th>
-                            <th className="p-3">Due Date</th>
-                            <th className="p-3">Return Date</th>
-                            <th className="p-3">Status</th>
-                            <th className="p-3">Fine</th>
-                            <th className="p-3">Payment</th>
-                            <th className="p-3">Action</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Book</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Member</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Borrow Date</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Due Date</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Return Date</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Status</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Fine</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Payment</th>
+                            <th className="border-b border-[#9DAFA2] px-4 py-3 text-xs font-bold uppercase tracking-wide">Action</th>
 
                         </tr>
                     </thead>
@@ -64,7 +64,7 @@ const BorrowList = ({
                             <tr>
                                 <td
                                     colSpan="9"
-                                    className="text-center p-6 text-gray-500"
+                                    className="text-center p-6 text-[#52655A]"
                                 >
                                     No borrow records found
                                 </td>
@@ -82,36 +82,36 @@ const BorrowList = ({
 
                                     <tr
                                         key={record.id}
-                                        className="border-b hover:bg-gray-50"
+                                        className="border-b border-[#B8C7BA] hover:bg-[#E5F0E7] text-[#293C32] transition-colors"
                                     >
 
-                                        <td className="p-3 font-medium">
+                                        <td className="px-4 py-3.5 font-semibold">
                                             {record.book?.title || "N/A"}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
                                             {record.member?.studentName || "N/A"}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
                                             {record.borrowDate || "N/A"}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
                                             {record.dueDate || "N/A"}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
                                             {record.returnDate || "Not returned"}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
 
                                             <span
                                                 className={`px-3 py-1 rounded-full text-xs font-semibold ${
                                                     isReturned
-                                                        ? "bg-green-100 text-green-700"
-                                                        : "bg-yellow-100 text-yellow-700"
+                                                        ? "bg-[#DCE9DE] text-[#173526]"
+                                                        : "bg-[#DCEBF5] text-[#18394D]"
                                                 }`}
                                             >
                                                 {isReturned ? "Returned" : "Borrowed"}
@@ -119,27 +119,27 @@ const BorrowList = ({
 
                                         </td>
 
-                                        <td className="p-3 font-semibold">
+                                        <td className="px-4 py-3.5 font-semibold">
                                             ₹{fine.toFixed(2)}
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
 
                                             {record.finePaymentStatus === "PAID" ? (
 
-                                                <span className="text-green-600 font-semibold">
+                                                <span className="inline-flex px-3 py-1 rounded-full bg-[#DCE9DE] text-[#173526] font-bold">
                                                     PAID
                                                 </span>
 
                                             ) : record.finePaymentStatus === "PENDING" ? (
 
-                                                <span className="text-red-600 font-semibold">
+                                                <span className="inline-flex px-3 py-1 rounded-full bg-[#FBE7D3] text-[#71380E] font-bold">
                                                     PENDING
                                                 </span>
 
                                             ) : (
 
-                                                <span className="text-gray-500">
+                                                <span className="text-[#52655A]">
                                                     N/A
                                                 </span>
 
@@ -147,13 +147,13 @@ const BorrowList = ({
 
                                         </td>
 
-                                        <td className="p-3">
+                                        <td className="px-4 py-3.5">
 
                                             {!isReturned ? (
 
                                                 <button
                                                     onClick={() => returnBook(record.id)}
-                                                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm"
+                                                    className="bg-[#234B3A] hover:bg-[#173526] text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition hover:-translate-y-0.5"
                                                 >
                                                     Return Book
                                                 </button>
@@ -162,20 +162,20 @@ const BorrowList = ({
 
                                                 <button
                                                     onClick={() => payFine(record.id)}
-                                                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm"
+                                                    className="bg-[#BC5B16] hover:bg-[#98470F] text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition hover:-translate-y-0.5"
                                                 >
                                                     Pay Fine
                                                 </button>
 
                                             ) : record.finePaymentStatus === "PAID" ? (
 
-                                                <span className="text-green-600 font-semibold">
+                                                <span className="text-[#173526] font-bold">
                                                     Paid
                                                 </span>
 
                                             ) : (
 
-                                                <span className="text-gray-400">
+                                                <span className="text-[#52655A]">
                                                     Completed
                                                 </span>
 

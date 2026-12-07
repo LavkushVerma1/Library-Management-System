@@ -264,25 +264,32 @@ export default function MemberDashboard() {
 
     return (
 
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-[#E5ECE6] text-[#293C32]">
 
             {/* HEADER */}
 
-            <header className="bg-indigo-700 text-white px-6 py-5 shadow">
+            <header className="bg-[#18382B] text-white px-6 py-5 shadow-[0_10px_28px_rgba(24,56,43,0.24)]">
 
-                <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+                <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-center gap-4 text-center md:min-h-14">
 
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Library Management System
-                        </h1>
+                    <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+                        <img
+                            src="https://assets.findmycollege.com/FMC_IMAGES/34133/logo.png"
+                            alt="College logo"
+                            className="h-14 w-14 rounded-xl border border-[#8FA99A] bg-[#F8FAF7] p-1.5 object-contain shadow-sm"
+                        />
+                        <div>
+                            <h1 className="text-xl sm:text-2xl font-bold">
+                                Library Management System
+                            </h1>
 
-                        <p className="text-indigo-200 mt-1">
-                            Member Dashboard
-                        </p>
+                            <p className="text-[#DCE9DE] mt-1">
+                                Member Dashboard
+                            </p>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col items-center gap-3 sm:flex-row md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
 
                         <span>
                             Welcome, {user?.name || user?.email || "Member"}
@@ -290,7 +297,7 @@ export default function MemberDashboard() {
 
                         <button
                             onClick={handleLogout}
-                            className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg"
+                            className="border border-[#F0A79B] bg-[#A62F27] text-white hover:bg-[#84221D] px-4 py-2 rounded-lg font-semibold shadow-sm transition"
                         >
                             Logout
                         </button>
@@ -303,16 +310,16 @@ export default function MemberDashboard() {
 
             {/* NAVIGATION */}
 
-            <nav className="bg-white shadow-sm px-6 py-4">
+            <nav className="bg-[#D5E2D8] border-b border-[#9DAFA2] shadow-sm px-6 py-4">
 
-                <div className="max-w-7xl mx-auto flex gap-4 flex-wrap">
+                <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4">
 
                     <button
                         onClick={() => setActiveSection("books")}
-                        className={`px-5 py-2 rounded-lg font-medium ${
+                        className={`px-5 py-2 rounded-lg font-medium transition ${
                             activeSection === "books"
-                                ? "bg-indigo-600 text-white"
-                                : "bg-gray-200 hover:bg-gray-300"
+                                ? "bg-[#234B3A] text-white shadow-md"
+                                : "bg-[#DCEBF5] text-[#18394D] border border-[#78A8BF] hover:bg-[#C4DFEC]"
                         }`}
                     >
                         Browse Books
@@ -320,10 +327,10 @@ export default function MemberDashboard() {
 
                     <button
                         onClick={() => setActiveSection("my-books")}
-                        className={`px-5 py-2 rounded-lg font-medium ${
+                        className={`px-5 py-2 rounded-lg font-medium transition ${
                             activeSection === "my-books"
-                                ? "bg-indigo-600 text-white"
-                                : "bg-gray-200 hover:bg-gray-300"
+                                ? "bg-[#234B3A] text-white shadow-md"
+                                : "bg-[#DCEBF5] text-[#18394D] border border-[#78A8BF] hover:bg-[#C4DFEC]"
                         }`}
                     >
                         My Borrowing Records
@@ -333,7 +340,7 @@ export default function MemberDashboard() {
 
             </nav>
 
-            <main className="max-w-7xl mx-auto p-6">
+            <main className="mx-auto w-full max-w-7xl p-4 sm:p-6">
 
                 {/* ==============================
                     BOOK SECTION
@@ -343,7 +350,7 @@ export default function MemberDashboard() {
 
                     <section>
 
-                        <h2 className="text-2xl font-bold mb-6">
+                        <h2 className="text-2xl font-bold text-[#18382B] mb-6">
                             Available Books
                         </h2>
 
@@ -351,43 +358,52 @@ export default function MemberDashboard() {
 
                         <div className="flex flex-wrap gap-3 mb-6">
 
-                            <select
-                                value={searchType}
-                                onChange={(e) => setSearchType(e.target.value)}
-                                className="border rounded-lg p-3 bg-white"
-                            >
-                                <option value="title">Title</option>
-                                <option value="author">Author</option>
-                                <option value="category">Category</option>
-                            </select>
+                            <div className="flex flex-col gap-2 min-w-40">
+                                <label className="text-sm font-semibold text-[#293C32]" htmlFor="member-search-type">Search by</label>
+                                <select
+                                    id="member-search-type"
+                                    value={searchType}
+                                    onChange={(e) => setSearchType(e.target.value)}
+                                    className="border border-[#9DAFA2] rounded-lg p-3 bg-[#F8FAF7] text-[#293C32] focus:border-[#234B3A] focus:ring-4 focus:ring-[#234B3A]/20"
+                                >
+                                    <option value="title">Title</option>
+                                    <option value="author">Author</option>
+                                    <option value="category">Category</option>
+                                </select>
+                            </div>
 
-                            <input
-                                type="text"
-                                placeholder="Search books..."
-                                value={searchText}
-                                onChange={(e) => setSearchText(e.target.value)}
-                                className="border rounded-lg p-3 flex-1 min-w-48"
-                            />
+                            <div className="flex flex-col gap-2 flex-1 min-w-48">
+                                <label className="text-sm font-semibold text-[#293C32]" htmlFor="member-book-search">Search books</label>
+                                <input
+                                    id="member-book-search"
+                                    type="text"
+                                    placeholder="Search by title, author or category"
+                                    value={searchText}
+                                    onChange={(e) => setSearchText(e.target.value)}
+                                    className="border border-[#9DAFA2] rounded-lg p-3 flex-1 min-w-48 bg-[#F8FAF7] text-[#293C32] outline-none focus:border-[#234B3A] focus:ring-4 focus:ring-[#234B3A]/20"
+                                />
+                            </div>
 
                         </div>
 
                         {/* DUE DATE */}
 
-                        <div className="bg-white p-5 rounded-xl shadow-sm mb-6">
+                        <div className="bg-[#F1F4F0] border border-[#9DAFA2] p-5 rounded-xl shadow-[0_8px_22px_rgba(24,56,43,0.09)] mb-6">
 
-                            <label className="block font-semibold mb-2">
+                            <label className="block text-sm font-semibold text-[#293C32] mb-2" htmlFor="member-due-date">
                                 Select Due Date
                             </label>
 
                             <input
                                 type="date"
+                                id="member-due-date"
                                 min={today}
                                 value={dueDate}
                                 onChange={(e) => setDueDate(e.target.value)}
-                                className="border rounded-lg p-3"
+                                className="border border-[#9DAFA2] rounded-lg p-3 bg-[#F8FAF7] text-[#293C32] focus:border-[#234B3A] focus:ring-4 focus:ring-[#234B3A]/20"
                             />
 
-                            <p className="text-sm text-gray-500 mt-2">
+                            <p className="text-sm text-[#52655A] mt-2">
                                 Select the date by which you plan to return the book.
                             </p>
 
@@ -397,7 +413,7 @@ export default function MemberDashboard() {
 
                         {books.length === 0 ? (
 
-                            <div className="bg-white p-8 rounded-xl text-center text-gray-500">
+                            <div className="bg-[#F1F4F0] border border-[#9DAFA2] p-8 rounded-xl text-center text-[#52655A]">
                                 No books found.
                             </div>
 
@@ -409,22 +425,22 @@ export default function MemberDashboard() {
 
                                     <div
                                         key={book.id}
-                                        className="bg-white rounded-xl shadow-sm p-6 border hover:shadow-md transition"
+                                        className="bg-[#F1F4F0] rounded-xl shadow-[0_8px_22px_rgba(24,56,43,0.09)] p-6 border border-[#9DAFA2] hover:bg-[#E7F0E8] hover:shadow-[0_14px_28px_rgba(24,56,43,0.16)] transition"
                                     >
 
-                                        <h3 className="text-xl font-bold text-indigo-700 mb-2">
+                                        <h3 className="text-xl font-bold text-[#18382B] mb-2">
                                             {book.title}
                                         </h3>
 
-                                        <p className="text-gray-600">
+                                        <p className="text-[#293C32]">
                                             <strong>Author:</strong> {book.author}
                                         </p>
 
-                                        <p className="text-gray-600">
+                                        <p className="text-[#293C32]">
                                             <strong>ISBN:</strong> {book.isbn}
                                         </p>
 
-                                        <p className="text-gray-600">
+                                        <p className="text-[#293C32]">
                                             <strong>Category:</strong> {book.category}
                                         </p>
 
@@ -438,7 +454,7 @@ export default function MemberDashboard() {
                                                 loading ||
                                                 book.available <= 0
                                             }
-                                            className="w-full mt-5 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                                            className="w-full mt-5 bg-[#234B3A] text-white py-2 rounded-lg hover:bg-[#173526] disabled:bg-[#74877A] disabled:cursor-not-allowed font-semibold shadow-sm transition"
                                         >
                                             {book.available <= 0
                                                 ? "Not Available"
@@ -465,13 +481,13 @@ export default function MemberDashboard() {
 
                     <section>
 
-                        <h2 className="text-2xl font-bold mb-6">
+                        <h2 className="text-2xl font-bold text-[#18382B] mb-6">
                             My Borrowing Records
                         </h2>
 
                         {borrowRecords.length === 0 ? (
 
-                            <div className="bg-white p-8 rounded-xl text-center text-gray-500">
+                            <div className="bg-[#F1F4F0] border border-[#9DAFA2] p-8 rounded-xl text-center text-[#52655A]">
                                 You have no borrowing records.
                             </div>
 
@@ -483,39 +499,39 @@ export default function MemberDashboard() {
 
                                     <div
                                         key={record.id}
-                                        className="bg-white rounded-xl shadow-sm p-6 border"
+                                        className="bg-[#F1F4F0] rounded-xl shadow-[0_8px_22px_rgba(24,56,43,0.09)] p-6 border border-[#9DAFA2]"
                                     >
 
-                                        <h3 className="text-xl font-bold text-indigo-700 mb-3">
+                                        <h3 className="text-xl font-bold text-[#18382B] mb-3">
                                             {record.book?.title || "Book"}
                                         </h3>
 
-                                        <p className="text-gray-600 mb-2">
+                                        <p className="text-[#293C32] mb-2">
                                             <strong>Borrow Date:</strong>{" "}
                                             {record.borrowDate}
                                         </p>
 
-                                        <p className="text-gray-600 mb-2">
+                                        <p className="text-[#293C32] mb-2">
                                             <strong>Due Date:</strong>{" "}
                                             {record.dueDate}
                                         </p>
 
-                                        <p className="text-gray-600 mb-2">
+                                        <p className="text-[#293C32] mb-2">
                                             <strong>Return Date:</strong>{" "}
                                             {record.returnDate || "Not returned"}
                                         </p>
 
-                                        <p className="text-gray-600 mb-2">
+                                        <p className="text-[#293C32] mb-2">
                                             <strong>Status:</strong>{" "}
                                             {record.status}
                                         </p>
 
-                                        <p className="text-gray-600 mb-2">
+                                        <p className="text-[#293C32] mb-2">
                                             <strong>Fine:</strong>{" "}
                                             ₹{record.fineAmount ?? 0}
                                         </p>
 
-                                        <p className="text-gray-600 mb-4">
+                                        <p className="text-[#293C32] mb-4">
                                             <strong>Fine Payment:</strong>{" "}
                                             {record.finePaymentStatus || "N/A"}
                                         </p>
@@ -524,7 +540,7 @@ export default function MemberDashboard() {
 
                                             <button
                                                 onClick={() => returnBook(record.id)}
-                                                className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700"
+                                                className="w-full bg-[#234B3A] text-white py-2 rounded-lg hover:bg-[#173526] font-semibold shadow-sm transition"
                                             >
                                                 Return Book
                                             </button>
@@ -537,7 +553,7 @@ export default function MemberDashboard() {
 
                                             <button
                                                 onClick={() => payFine(record.id)}
-                                                className="w-full bg-orange-500 text-white py-2 rounded-lg hover:bg-orange-600"
+                                                className="w-full bg-[#BC5B16] text-white py-2 rounded-lg hover:bg-[#98470F] font-semibold shadow-sm transition"
                                             >
                                                 Pay Fine
                                             </button>
@@ -546,7 +562,7 @@ export default function MemberDashboard() {
 
                                         {record.finePaymentStatus === "PAID" && (
 
-                                            <p className="text-green-600 font-semibold text-center">
+                                            <p className="text-[#173526] font-bold text-center">
                                                 Fine Paid
                                             </p>
 

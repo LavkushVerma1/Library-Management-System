@@ -62,21 +62,27 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-50 to-blue-100 px-4 py-10">
+        <div className="grid min-h-screen place-items-center bg-[#E5ECE6] px-4 py-8 text-[#293C32]">
 
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+            <div className="my-auto w-full max-w-md rounded-2xl border border-[#9DAFA2] bg-[#F1F4F0] p-6 shadow-[0_16px_38px_rgba(24,56,43,0.16)] sm:p-8">
 
                 <div className="text-center mb-8">
 
-                    <h1 className="text-4xl font-extrabold text-indigo-600">
+                    <img
+                        src="https://assets.findmycollege.com/FMC_IMAGES/34133/logo.png"
+                        alt="College logo"
+                        className="mx-auto mb-4 h-16 w-16 rounded-xl border border-[#9DAFA2] bg-[#F8FAF7] p-1.5 object-contain shadow-sm"
+                    />
+
+                    <h1 className="text-2xl font-extrabold tracking-wide text-[#18382B]">
                         LMS
                     </h1>
 
-                    <h2 className="text-2xl font-bold text-gray-800 mt-4">
+                    <h2 className="text-2xl font-bold text-[#18382B] mt-3">
                         Welcome Back
                     </h2>
 
-                    <p className="text-gray-500 mt-2">
+                    <p className="text-[#293C32] mt-2">
                         Sign in to your library account
                     </p>
 
@@ -85,7 +91,7 @@ export default function Login() {
                 {error && (
                     <div
                         role="alert"
-                        className="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-lg mb-5 text-sm"
+                        className="bg-[#FCE9E5] border border-[#D89A8D] text-[#792820] px-4 py-3 rounded-lg mb-5 text-sm"
                     >
                         {error}
                     </div>
@@ -93,30 +99,38 @@ export default function Login() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
 
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email Address"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                    <div className="flex flex-col gap-2">
+                        <label className="block text-sm font-semibold text-[#293C32]" htmlFor="login-email">Email Address</label>
+                        <input
+                            id="login-email"
+                            type="email"
+                            name="email"
+                            placeholder="e.g. alex@example.com"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                            className="w-full min-h-11 px-4 py-3 border border-[#9DAFA2] rounded-lg bg-[#F8FAF7] text-[#293C32] outline-none focus:ring-4 focus:ring-[#234B3A]/20 focus:border-[#234B3A]"
+                        />
+                    </div>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+                    <div className="flex flex-col gap-2">
+                        <label className="block text-sm font-semibold text-[#293C32]" htmlFor="login-password">Password</label>
+                        <input
+                            id="login-password"
+                            type="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                            className="w-full min-h-11 px-4 py-3 border border-[#9DAFA2] rounded-lg bg-[#F8FAF7] text-[#293C32] outline-none focus:ring-4 focus:ring-[#234B3A]/20 focus:border-[#234B3A]"
+                        />
+                    </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition disabled:opacity-60"
+                        className="w-full min-h-11 bg-[#234B3A] hover:bg-[#173526] text-white font-semibold py-3 rounded-lg transition shadow-[0_5px_12px_rgba(24,56,43,0.24)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {loading ? "Signing In..." : "Login"}
                     </button>
@@ -125,12 +139,12 @@ export default function Login() {
 
                 <div className="text-center mt-6">
 
-                    <p className="text-gray-600 text-sm">
+                    <p className="text-[#293C32] text-sm">
                         Don&apos;t have an account?
 
                         <Link
                             to="/register"
-                            className="text-indigo-600 font-semibold ml-1"
+                            className="text-[#205F79] font-semibold ml-1 hover:text-[#173F53] underline decoration-[#8BB5C9] underline-offset-2"
                         >
                             Register
                         </Link>
@@ -138,7 +152,7 @@ export default function Login() {
 
                 </div>
 
-                <p className="text-center text-xs text-gray-400 mt-8">
+                <p className="text-center text-xs text-[#52655A] mt-8">
                     Library Management System © 2026
                 </p>
 
